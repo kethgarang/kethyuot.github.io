@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice and Gesture Control</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 50px;
+      background: #f7f7ff;
+    }
+    #light {
+      width: 120px;
+      height: 120px;
+      margin: 30px auto;
+      border-radius: 50%;
+      background-color: grey;
+    }
+    .btn {
+      padding: 10px 18px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    #status {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    video {
+      margin-top: 30px;
+      width: 400px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🎤🖐 Voice & Gesture Controlled Light</h2>
+  <p>Say "switch on the light" or "switch off the light" <br> OR open/close your hand in front of the camera.</p>
+
+  <div id="light"></div>
+  <button class="btn" onclick="startRecognition()">Start Listening</button>
+
+  <div id="status">Status: Idle</div>
+  <video id="webcam" autoplay></video>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+  <script>
+    const light = document.getElementById("light");
+    const status = document.getElementById("status");
+    const webcam = document.getElementById("webcam");
+
+    function startRecognition() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Speech Recognition not supported");
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.continuous = false;
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.start();
+      status.innerText = "Listening...";
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.toLowerCase();
+        status.innerText = `You said: "${transcript}"`;
+
+        if (transcript === "switch on the light") {
+          light.style.backgroundColor = "yellow";
+        } else if (transcript === "switch off the light") {
+          light.style.backgroundColor = "grey";
+        } else {
+          status.innerText += " (Unrecognized command)";
+        }
+      };
+
+      recognition.onerror = () => {
+        status.innerText = "Error occurred.";
+      };
+
+      recognition.onend = () => {
+        status.innerText += " (Done)";
+      };
+    }
+
+    const hands = new Hands({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.7,
+      minTrackingConfidence: 0.5
+    });
+
+    hands.onResults(onResults);
+
+    const camera = new Camera(webcam, {
+      onFrame: async () => {
+        await hands.send({ image: webcam });
+      },
+      width: 400,
+      height: 300
+    });
+    camera.start();
+
+    let openState = null;
+
+    function onResults(results) {
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+
+        const thumbTip = landmarks[4];
+        const indexTip = landmarks[8];
+        const distance = Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y);
+
+        if (distance > 0.15 && openState !== 'open') {
+          light.style.backgroundColor = "yellow";
+          status.innerText = "Gesture: Open Hand (Light ON)";
+          openState = 'open';
+        } else if (distance <= 0.1 && openState !== 'closed') {
+          light.style.backgroundColor = "grey";
+          status.innerText = "Gesture: Closed Hand (Light OFF)";
+          openState = 'closed';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

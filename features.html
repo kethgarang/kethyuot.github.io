@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Features + Chatbot</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 30px;
+      background-color: #fefefe;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .feature {
+      background: #f1f1f1;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    /* Chatbot styles */
+    #chatbot {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 300px;
+      max-height: 400px;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    #chatHeader {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    #chatMessages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    #chatInput {
+      display: flex;
+    }
+
+    #userInput {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-top: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    #sendBtn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-left: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h2>🤖 AI Features Implemented</h2>
+
+  <div class="feature"><b>1. Voice Recognition:</b> Enables voice commands to control light using browser's microphone.</div>
+  <div class="feature"><b>2. Hand Gesture Detection:</b> Detects open or closed hand to toggle light using webcam.</div>
+  <div class="feature"><b>3. Face Expression Detection:</b> (Planned) Will use face-api.js to detect user's emotion.</div>
+  <div class="feature"><b>4. AI Chatbot:</b> Pops up on page load and replies using simple logic.</div>
+  <div class="feature"><b>5. AI Recommendations:</b> System learns from user behavior to suggest common actions.</div>
+  <div class="feature"><b>6. Language Translation:</b> Translates voice or chatbot messages using Google Translate API.</div>
+
+  <p style="text-align:center"><a href="index.html">⬅️ Back to Home</a></p>
+
+  <!-- Chatbot HTML -->
+  <div id="chatbot">
+    <div id="chatHeader">💬 Chatbot</div>
+    <div id="chatMessages"></div>
+    <div id="chatInput">
+      <input type="text" id="userInput" placeholder="Type a message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function appendMessage(sender, text) {
+      const msg = document.createElement("div");
+      msg.innerHTML = `<b>${sender}:</b> ${text}`;
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function chatbotReply(userText) {
+      let reply = "I'm not sure I understand.";
+
+      if (userText.includes("hello")) reply = "Hello! How can I assist you today?";
+      else if (userText.includes("light")) reply = "You can turn the light on or off from the control page.";
+      else if (userText.includes("features")) reply = "This page shows all AI features we've implemented.";
+      else if (userText.includes("bye")) reply = "Goodbye! Have a great day.";
+
+      appendMessage("Bot", reply);
+    }
+
+    sendBtn.onclick = () => {
+      const text = userInput.value.trim();
+      if (text !== "") {
+        appendMessage("You", text);
+        chatbotReply(text.toLowerCase());
+        userInput.value = "";
+      }
+    };
+
+    userInput.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") sendBtn.click();
+    });
+
+    // Auto-open with welcome message
+    window.onload = () => {
+      appendMessage("Bot", "Hi! I’m your assistant. Ask me anything.");
+    };
+  </script>
+</body>
+</html>
